@@ -30,6 +30,7 @@ router.post("/register", async (req, res) => {
       user: newUser.rows[0],
     });
   } catch (error) {
+    console.log("REGISTER ERROR:", error);
     res.status(500).json({ message: "Server error", error: error.message });
   }
 });

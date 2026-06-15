@@ -221,11 +221,20 @@ function Register() {
   };
 
   const handleRegister = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const response = await axios.post("http://localhost:5000/users/register", form);
+  try {
+    const response = await axios.post(
+      "http://localhost:5000/users/register",
+      form
+    );
+
     alert(response.data.message);
-  };
+  } catch (error) {
+    alert(error.response?.data?.message || "Register failed");
+    console.log(error);
+  }
+};
 
   return (
     <div>
@@ -266,14 +275,21 @@ function Login() {
   };
 
   const handleLogin = async (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    const response = await axios.post("http://localhost:5000/users/login", form);
+  try {
+    const response = await axios.post(
+      "http://localhost:5000/users/login",
+      form
+    );
 
     localStorage.setItem("token", response.data.token);
-
     alert("Login successful");
-  };
+  } catch (error) {
+    alert(error.response?.data?.message || "Login failed");
+    console.log(error);
+  }
+};
 
   return (
     <div>
@@ -301,19 +317,28 @@ function Dashboard() {
   const [stats, setStats] = useState(null);
 
   const fetchStats = async () => {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
 
-    const response = await axios.get(
-      "http://localhost:5000/issues/stats/dashboard",
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+      const response = await axios.get(
+        "http://localhost:5000/issues/stats/dashboard",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-    setStats(response.data);
+      setStats(response.data);
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to load stats");
+    }
   };
+
+  useEffect(() => {
+    fetchStats();
+  }, []);
 
   const chartData = stats
     ? [
@@ -386,16 +411,19 @@ function CreateIssue() {
   const handleCreateIssue = async (e) => {
     e.preventDefault();
 
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-    const response = await axios.post("http://localhost:5000/issues", form, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+      await axios.post("http://localhost:5000/issues", form, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    alert("Issue created successfully");
-    console.log(response.data);
+      alert("Issue created successfully");
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to create issue");
+    }
   };
 
   return (
@@ -429,44 +457,61 @@ function Issues() {
   const [issues, setIssues] = useState([]);
 
   const fetchIssues = async () => {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
 
-    const response = await axios.get("http://localhost:5000/issues", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+      const response = await axios.get("http://localhost:5000/issues", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    setIssues(response.data);
+      setIssues(response.data);
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to load issues");
+    }
   };
 
   const updateStatus = async (id, status) => {
-  const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-  await axios.put(
-    `http://localhost:5000/issues/${id}`,
-    { status },
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+      await axios.put(
+        `http://localhost:5000/issues/${id}`,
+        { status },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      fetchIssues();
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to update issue");
     }
-  );
+  };
 
-  fetchIssues();
-};
+  const deleteIssue = async (id) => {
+    try {
+      const token = localStorage.getItem("token");
 
-const deleteIssue = async (id) => {
-  const token = localStorage.getItem("token");
+      await axios.delete(`http://localhost:5000/issues/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-  await axios.delete(`http://localhost:5000/issues/${id}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+      fetchIssues();
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to delete issue");
+    }
+  };
 
-  fetchIssues();
-};
+  useEffect(() => {
+    fetchIssues();
+  }, []);
 
   return (
     <div>
@@ -514,15 +559,19 @@ function CreateProject() {
   const handleCreateProject = async (e) => {
     e.preventDefault();
 
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-    await axios.post("http://localhost:5000/projects", form, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+      await axios.post("http://localhost:5000/projects", form, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    alert("Project created successfully");
+      alert("Project created successfully");
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to create project");
+    }
   };
 
   return (
@@ -550,22 +599,31 @@ function Projects() {
   const [projects, setProjects] = useState([]);
 
   const fetchProjects = async () => {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
+      if (!token) return;
 
-    const response = await axios.get("http://localhost:5000/projects", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+      const response = await axios.get("http://localhost:5000/projects", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-    setProjects(response.data);
+      setProjects(response.data);
+    } catch (error) {
+      alert(error.response?.data?.message || "Failed to load projects");
+    }
   };
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
 
   return (
     <div>
       <h2>All Projects</h2>
 
-      <button onClick={fetchProjects}>Load Projects</button>
+      <button onClick={fetchProjects}>Refresh Projects</button>
 
       {projects.map((project) => (
         <div key={project.id}>

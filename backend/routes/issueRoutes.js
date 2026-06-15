@@ -28,6 +28,28 @@ router.get("/", authMiddleware, async (req, res) => {
   }
 });
 
+router.get("/stats/dashboard", authMiddleware, async (req, res) => {
+  try {
+    const totalIssues = await pool.query("SELECT COUNT(*) FROM issues");
+
+    const openIssues = await pool.query(
+      "SELECT COUNT(*) FROM issues WHERE status = 'open'"
+    );
+
+    const completedIssues = await pool.query(
+      "SELECT COUNT(*) FROM issues WHERE status = 'done'"
+    );
+
+    res.json({
+      totalIssues: Number(totalIssues.rows[0].count),
+      openIssues: Number(openIssues.rows[0].count),
+      completedIssues: Number(completedIssues.rows[0].count),
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error", error: error.message });
+  }
+});
+
 router.get("/project/:projectId", authMiddleware, async (req, res) => {
   try {
     const { projectId } = req.params;
@@ -83,28 +105,6 @@ router.delete("/:id", authMiddleware, async (req, res) => {
     }
 
     res.json({ message: "Issue deleted successfully" });
-  } catch (error) {
-    res.status(500).json({ message: "Server error", error: error.message });
-  }
-});
-
-router.get("/stats/dashboard", authMiddleware, async (req, res) => {
-  try {
-    const totalIssues = await pool.query("SELECT COUNT(*) FROM issues");
-
-    const openIssues = await pool.query(
-      "SELECT COUNT(*) FROM issues WHERE status = 'open'"
-    );
-
-    const completedIssues = await pool.query(
-      "SELECT COUNT(*) FROM issues WHERE status = 'done'"
-    );
-
-    res.json({
-      totalIssues: Number(totalIssues.rows[0].count),
-      openIssues: Number(openIssues.rows[0].count),
-      completedIssues: Number(completedIssues.rows[0].count),
-    });
   } catch (error) {
     res.status(500).json({ message: "Server error", error: error.message });
   }
